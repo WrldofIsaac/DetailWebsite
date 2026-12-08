@@ -35,8 +35,8 @@ function viewServices() {
     const sv = SERVICES[i], on = sel.has(sv.id);
     el.classList.toggle("sel", on);
     el.querySelector(".pick").textContent = on ? "✓ Added" : "+ Add to booking";
-    el.querySelector("[data-out=price]").innerHTML = sv.price != null ? money(sv.price) : "&nbsp;";
-    el.querySelector("[data-out=time]").innerHTML = sv.time || "&nbsp;";
+    el.querySelector("[data-out=price]").textContent = sv.price != null ? money(sv.price) : "Quote";
+    el.querySelector("[data-out=time]").textContent = sv.time || "Varies";
   });
   $("#svc-total").textContent = total() ? money(total()) : "—";
 }
@@ -75,11 +75,11 @@ function viewBook() {
   $("#app").innerHTML = `
   <section class="hero"><div><div class="eyebrow">Book</div><h1>Request a slot.</h1></div></section>
   <div class="panel" style="margin-top:0"><div class="mono">1 / Services</div>
-    <div style="margin-top:10px">${SERVICES.map((s) => `<label class="chk"><input type="checkbox" data-s="${s.id}" ${sel.has(s.id) ? "checked" : ""}> ${s.name} <span class="mu">${s.price != null ? "— " + money(s.price) : ""}${s.time ? " · " + s.time : ""}</span></label>`).join("")}</div></div>
+    <div style="margin-top:10px">${SERVICES.map((s) => `<label class="chk"><input type="checkbox" data-s="${s.id}" ${sel.has(s.id) ? "checked" : ""}> ${s.name} <span class="mu">${s.price != null ? "— " + money(s.price) : "— Quote"}${s.time ? " · " + s.time : " · Duration varies"}</span></label>`).join("")}</div></div>
   <div class="panel"><div class="mono">2 / Date & time</div><div class="f" style="margin-top:12px"><div>${calendar()}</div>
     <div><div class="mono" style="margin-top:6px">${selDate ? "Slots on " + selDate : "Select a date"}</div><div class="slots">${selDate ? TIMES.map((t) => `<button class="slot ${t === selTime ? "on" : ""}" data-t="${t}" ${taken(selDate, t) ? "disabled" : ""}>${t}${taken(selDate, t) ? " · taken" : ""}</button>`).join("") : ""}</div></div></div></div>
   <div class="panel"><div class="mono">3 / Your details</div><div class="f">
-    ${[["name", "Name"], ["phone", "Phone"], ["email", "Email"], ["veh", "Vehicle (year, make, model)"]].map(([k, l]) => `<div><label>${l}</label><input data-f="${k}" value="${esc(form[k] || "")}"></div>`).join("")}
+    ${[["name", "Name", "text"], ["phone", "Phone", "tel"], ["email", "Email", "email"], ["veh", "Vehicle (year, make, model)", "text"]].map(([k, l, t]) => `<div><label>${l}</label><input type="${t}" data-f="${k}" autocomplete="${k === "name" ? "name" : k === "phone" ? "tel" : k === "email" ? "email" : "off"}" value="${esc(form[k] || "")}"></div>`).join("")}
   </div><label>Notes</label><textarea rows="2" data-f="notes">${esc(form.notes || "")}</textarea>
   <div class="bar"><div><div class="mono">Total</div><div class="price">${total() ? money(total()) : "—"}</div></div><button class="btn" id="go">Request slot</button></div><div class="err" id="err"></div></div>`;
   document.querySelectorAll("[data-s]").forEach((e) => (e.onchange = () => { e.checked ? sel.add(e.dataset.s) : sel.delete(e.dataset.s); viewBook(); }));
